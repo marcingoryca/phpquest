@@ -17,18 +17,18 @@ final class ExerciseRunner
     {
         $found = Curriculum::findExercise($exerciseId);
         if ($found === null) {
-            throw new \InvalidArgumentException('Nie znaleziono takiego zadania.');
+            throw new \InvalidArgumentException(Lang::t('Nie znaleziono takiego zadania.', 'No such exercise was found.'));
         }
 
         $exercise = $found['lesson']['exercise'];
         $tests = $exercise['tests'] ?? [];
         if ($tests === []) {
-            throw new \RuntimeException('To zadanie nie ma jeszcze skonfigurowanych testów.');
+            throw new \RuntimeException(Lang::t('To zadanie nie ma jeszcze skonfigurowanych testów.', 'This exercise has no tests configured yet.'));
         }
 
         $code = Sandbox::normalizeCode($code);
         if (strlen($code) > self::MAX_CODE_BYTES) {
-            throw new \InvalidArgumentException('Kod jest zbyt długi (limit 30 kB).');
+            throw new \InvalidArgumentException(Lang::t('Kod jest zbyt długi (limit 30 kB).', 'The code is too long (30 kB limit).'));
         }
 
         $runDirectory = Sandbox::makeRunDirectory();
@@ -51,7 +51,7 @@ final class ExerciseRunner
                 } catch (\Throwable $exception) {
                     $result = [
                         'passed' => false,
-                        'message' => 'Błąd wykonania testu: ' . $exception->getMessage(),
+                        'message' => Lang::t('Błąd wykonania testu: ', 'Test execution error: ') . $exception->getMessage(),
                         'actual' => null,
                         'expected' => null,
                         'console' => '',
@@ -101,7 +101,7 @@ final class ExerciseRunner
             'source' => $this->runSourceTest($test, $code),
             default => [
                 'passed' => false,
-                'message' => 'Nieznany typ testu: ' . $mode,
+                'message' => Lang::t('Nieznany typ testu: ', 'Unknown test type: ') . $mode,
                 'actual' => null,
                 'expected' => null,
                 'console' => '',
@@ -134,7 +134,7 @@ final class ExerciseRunner
 
         if ($run['timedOut']) {
             return $this->failure(
-                'Przekroczono limit czasu (' . $timeout . ' s). Sprawdź, czy nie ma nieskończonej pętli.',
+                Lang::t('Przekroczono limit czasu (', 'Time limit exceeded (') . $timeout . Lang::t(' s). Sprawdź, czy nie ma nieskończonej pętli.', ' s). Check for an infinite loop.'),
                 null,
                 $test['expect'] ?? null,
                 $this->cleanStderr($run['stderr'], $runDirectory),
@@ -144,7 +144,7 @@ final class ExerciseRunner
 
         if ($run['truncated']) {
             return $this->failure(
-                'Program wygenerował zbyt dużo danych wyjściowych.',
+                Lang::t('Program wygenerował zbyt dużo danych wyjściowych.', 'The program produced too much output.'),
                 null,
                 $test['expect'] ?? null,
                 '',
@@ -157,7 +157,7 @@ final class ExerciseRunner
         if ($position === false) {
             $details = trim($this->cleanStderr($run['stderr'], $runDirectory) . "\n" . $this->cleanStdout($run['stdout']));
             return $this->failure(
-                'Test nie zwrócił wyniku. Upewnij się, że kod nie kończy programu przez exit/die i nie zawiera błędu składni.' . ($details !== '' ? "\n" . $details : ''),
+                Lang::t('Test nie zwrócił wyniku. Upewnij się, że kod nie kończy programu przez exit/die i nie zawiera błędu składni.', 'The test returned no result. Make sure the code does not terminate the program via exit/die and contains no syntax error.') . ($details !== '' ? "\n" . $details : ''),
                 null,
                 null,
                 '',
@@ -169,7 +169,7 @@ final class ExerciseRunner
         $jsonEnd = strpos($run['stdout'], '__END__', $jsonStart);
         if ($jsonEnd === false) {
             return $this->failure(
-                'Nie udało się odczytać wyniku testu.',
+                Lang::t('Nie udało się odczytać wyniku testu.', 'Failed to read the test result.'),
                 null,
                 null,
                 $this->cleanStdout(substr($run['stdout'], 0, $position)),
@@ -179,13 +179,13 @@ final class ExerciseRunner
 
         $payload = json_decode(substr($run['stdout'], $jsonStart, $jsonEnd - $jsonStart), true);
         if (!is_array($payload)) {
-            return $this->failure('Nie udało się zdekodować wyniku testu.', null, null, '', []);
+            return $this->failure(Lang::t('Nie udało się zdekodować wyniku testu.', 'Failed to decode the test result.'), null, null, '', []);
         }
 
         $console = $this->cleanOutput((string) ($payload['console'] ?? ''));
         $warnings = [];
         foreach (($payload['errors'] ?? []) as $error) {
-            $warnings[] = (string) ($error['message'] ?? 'Ostrzeżenie PHP');
+            $warnings[] = (string) ($error['message'] ?? Lang::t('Ostrzeżenie PHP', 'PHP warning'));
         }
 
         $expectedThrow = isset($test['throws']) ? (string) $test['throws'] : null;
@@ -201,7 +201,7 @@ final class ExerciseRunner
                 if ($classMatches && $messageMatches) {
                     return [
                         'passed' => true,
-                        'message' => 'Wyjątek ' . $actualClass . ' został poprawnie zgłoszony.',
+                        'message' => Lang::t('Wyjątek ', 'Exception ') . $actualClass . Lang::t(' został poprawnie zgłoszony.', ' was thrown correctly.'),
                         'actual' => $actualClass,
                         'expected' => $expectedThrow,
                         'console' => $console,
@@ -210,7 +210,7 @@ final class ExerciseRunner
                 }
 
                 return $this->failure(
-                    'Zgłoszono inny wyjątek: ' . $actualClass . ' — ' . $this->scrubPaths((string) ($payload['message'] ?? ''), $runDirectory),
+                    Lang::t('Zgłoszono inny wyjątek: ', 'A different exception was thrown: ') . $actualClass . ' — ' . $this->scrubPaths((string) ($payload['message'] ?? ''), $runDirectory),
                     $actualClass,
                     $expectedThrow,
                     $console,
@@ -219,7 +219,7 @@ final class ExerciseRunner
             }
 
             return $this->failure(
-                'Oczekiwano wyjątku ' . $expectedThrow . ', ale kod zakończył się poprawnie.',
+                Lang::t('Oczekiwano wyjątku ', 'Expected exception ') . $expectedThrow . Lang::t(', ale kod zakończył się poprawnie.', ', but the code finished successfully.'),
                 null,
                 $expectedThrow,
                 $console,
@@ -228,7 +228,7 @@ final class ExerciseRunner
         }
 
         if (($payload['status'] ?? '') !== 'ok') {
-            $message = $this->scrubPaths((string) ($payload['message'] ?? 'Nieznany błąd PHP.'), $runDirectory);
+            $message = $this->scrubPaths((string) ($payload['message'] ?? Lang::t('Nieznany błąd PHP.', 'Unknown PHP error.')), $runDirectory);
             $line = (int) ($payload['line'] ?? 0);
             $class = (string) ($payload['class'] ?? 'Error');
 
@@ -248,7 +248,7 @@ final class ExerciseRunner
 
             return [
                 'passed' => $passed,
-                'message' => $passed ? 'Dane wyjściowe są poprawne.' : 'Dane wyjściowe różnią się od oczekiwanych.',
+                'message' => $passed ? Lang::t('Dane wyjściowe są poprawne.', 'The output is correct.') : Lang::t('Dane wyjściowe różnią się od oczekiwanych.', 'The output differs from the expected output.'),
                 'actual' => $actualOutput,
                 'expected' => $expectedOutput,
                 'console' => $console,
@@ -260,7 +260,7 @@ final class ExerciseRunner
         if (!array_key_exists('expect', $test)) {
             return [
                 'passed' => true,
-                'message' => 'Funkcja wykonała się bez błędu.',
+                'message' => Lang::t('Funkcja wykonała się bez błędu.', 'The function ran without error.'),
                 'actual' => $actual,
                 'expected' => null,
                 'console' => $console,
@@ -274,8 +274,8 @@ final class ExerciseRunner
         return [
             'passed' => $passed,
             'message' => $passed
-                ? 'Wynik jest poprawny.'
-                : 'Otrzymano inną wartość niż oczekiwana.',
+                ? Lang::t('Wynik jest poprawny.', 'The result is correct.')
+                : Lang::t('Otrzymano inną wartość niż oczekiwana.', 'A different value than expected was returned.'),
             'actual' => $actual,
             'expected' => $expected,
             'console' => $console,
@@ -304,7 +304,7 @@ final class ExerciseRunner
 
         if ($run['timedOut']) {
             return $this->failure(
-                'Przekroczono limit czasu (' . $timeout . ' s).',
+                Lang::t('Przekroczono limit czasu (', 'Time limit exceeded (') . $timeout . ' s).',
                 null,
                 $test['expect'] ?? null,
                 $console,
@@ -313,7 +313,7 @@ final class ExerciseRunner
         }
 
         if ($run['truncated']) {
-            return $this->failure('Program wygenerował zbyt dużo danych wyjściowych.', null, null, $console, []);
+            return $this->failure(Lang::t('Program wygenerował zbyt dużo danych wyjściowych.', 'The program produced too much output.'), null, null, $console, []);
         }
 
         $actual = $this->normalizeOutput($run['stdout']);
@@ -333,7 +333,7 @@ final class ExerciseRunner
 
         if ($run['exitCode'] !== 0 && !$run['timedOut']) {
             return $this->failure(
-                'Program zakończył się kodem błędu (' . $run['exitCode'] . ').' . ($console !== '' ? "\n" . $console : ''),
+                Lang::t('Program zakończył się kodem błędu (', 'The program exited with an error code (') . $run['exitCode'] . ').' . ($console !== '' ? "\n" . $console : ''),
                 $actual,
                 $expected,
                 $console,
@@ -343,7 +343,7 @@ final class ExerciseRunner
 
         return [
             'passed' => $passed,
-            'message' => $passed ? 'Dane wyjściowe są poprawne.' : 'Program wypisał inny tekst niż oczekiwany.',
+            'message' => $passed ? Lang::t('Dane wyjściowe są poprawne.', 'The output is correct.') : Lang::t('Program wypisał inny tekst niż oczekiwany.', 'The program printed different text than expected.'),
             'actual' => $actual,
             'expected' => $expected,
             'console' => $console,
@@ -362,14 +362,14 @@ final class ExerciseRunner
         $result = @preg_match($pattern, $code);
 
         if ($result === false) {
-            return $this->failure('Nieprawidłowy wzorzec testu źródłowego.', null, $pattern, '', []);
+            return $this->failure(Lang::t('Nieprawidłowy wzorzec testu źródłowego.', 'Invalid source test pattern.'), null, $pattern, '', []);
         }
 
         return [
             'passed' => $result === 1,
             'message' => $result === 1
-                ? ((string) ($test['success'] ?? 'Kod spełnia wymaganie składniowe.'))
-                : ((string) ($test['message'] ?? 'Kod nie spełnia wymagania składniowego.')),
+                ? ((string) ($test['success'] ?? Lang::t('Kod spełnia wymaganie składniowe.', 'The code meets the syntax requirement.')))
+                : ((string) ($test['message'] ?? Lang::t('Kod nie spełnia wymagania składniowego.', 'The code does not meet the syntax requirement.'))),
             'actual' => null,
             'expected' => $pattern,
             'console' => '',
@@ -384,7 +384,7 @@ final class ExerciseRunner
     {
         $code = Sandbox::normalizeCode($code);
         if (strlen($code) > self::MAX_CODE_BYTES) {
-            throw new \InvalidArgumentException('Kod jest zbyt długi (limit 30 kB).');
+            throw new \InvalidArgumentException(Lang::t('Kod jest zbyt długi (limit 30 kB).', 'The code is too long (30 kB limit).'));
         }
 
         $runDirectory = Sandbox::makeRunDirectory();

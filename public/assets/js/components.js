@@ -1,5 +1,7 @@
 /* PHPQuest — wspólne komponenty widoków */
 
+import { t } from './i18n.js';
+
 import { icon } from './icons.js';
 import { Store } from './store.js';
 import { escapeHtml, formatMinutes, pct, renderProgress } from './util.js';
@@ -12,16 +14,16 @@ export function moduleCard(module) {
                 <div class="module-ident">
                     <span class="module-icon">${icon(module.icon)}</span>
                     <div>
-                        <div class="module-number">Moduł ${String(module.number).padStart(2, '0')}</div>
+                        <div class="module-number">${t("Moduł", "Module")} ${String(module.number).padStart(2, '0')}</div>
                         <div class="module-title">${escapeHtml(module.title)}</div>
                     </div>
                 </div>
-                ${progress.complete ? `<span class="status-badge done">${icon('checkCircle')} Ukończony</span>` : ''}
+                ${progress.complete ? `<span class="status-badge done">${icon('checkCircle')} ${t("Ukończony", "Completed")}</span>` : ''}
             </div>
             <p class="module-desc">${escapeHtml(module.description)}</p>
             <div class="module-foot">
                 <div class="module-meta">
-                    <span>${module.lessons.length} ${module.lessons.length === 1 ? 'lekcja' : 'lekcji'} · ${formatMinutes(module.totalMinutes)}</span>
+                    <span>${module.lessons.length} ${module.lessons.length === 1 ? t("lekcja", "lesson") : t("lekcji", "lessons")} · ${formatMinutes(module.totalMinutes)}</span>
                     <strong>${progress.done}/${progress.total}</strong>
                 </div>
                 ${renderProgress(progress.pct)}
@@ -45,7 +47,7 @@ export function lessonRow(lesson, options = {}) {
         <a class="lesson-row ${statusClass}" href="#/lesson/${escapeHtml(lesson.id)}">
             <span class="lesson-status">${done ? icon('check') : started ? icon('play') : icon('code')}</span>
             <span class="lesson-info">
-                <span class="lesson-title">${escapeHtml(lesson.title)}${done ? '<span class="sr-only"> — ukończona</span>' : ''}</span>
+                <span class="lesson-title">${escapeHtml(lesson.title)}${done ? `<span class="sr-only"> ${t("— ukończona", "— completed")}</span>` : ''}</span>
                 <span class="lesson-summary">${escapeHtml(lesson.summary)}</span>
             </span>
             <span class="lesson-meta">
@@ -85,10 +87,10 @@ export function activityCard() {
         <div class="activity-card">
             <div class="activity-head">
                 <div>
-                    <div class="activity-title">Aktywność</div>
-                    <div class="activity-sub">Ostatnie 7 dni nauki</div>
+                    <div class="activity-title">${t("Aktywność", "Activity")}</div>
+                    <div class="activity-sub">${t("Ostatnie 7 dni nauki", "Last 7 days of learning")}</div>
                 </div>
-                <div class="streak-big">${icon('flame')} ${streak} ${streak === 1 ? 'dzień' : 'dni'}</div>
+                <div class="streak-big">${icon('flame')} ${streak} ${streak === 1 ? t("dzień", "day") : t("dni", "days")}</div>
             </div>
             <div class="activity-bars">
                 ${days.map((day) => `
@@ -113,10 +115,10 @@ export function modulePill(module) {
 }
 
 export function lessonStatusBadge(lessonId) {
-    if (Store.isComplete(lessonId)) return `<span class="status-badge done">${icon('checkCircle')} Ukończona</span>`;
+    if (Store.isComplete(lessonId)) return `<span class="status-badge done">${icon('checkCircle')} ${t("Ukończona", "Completed")}</span>`;
     const entry = Store.lessonState(lessonId);
-    if (entry && (entry.code || entry.attempts)) return `<span class="status-badge progress">${icon('play')} W toku</span>`;
-    return `<span class="status-badge">${icon('circle')} Do zrobienia</span>`;
+    if (entry && (entry.code || entry.attempts)) return `<span class="status-badge progress">${icon('play')} ${t("W toku", "In progress")}</span>`;
+    return `<span class="status-badge">${icon('circle')} ${t("Do zrobienia", "To do")}</span>`;
 }
 
 export function progressSummary() {

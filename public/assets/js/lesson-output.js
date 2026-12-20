@@ -1,9 +1,11 @@
 /* PHPQuest — renderowanie wyników testów i wyjścia playgrounda */
 
+import { t } from './i18n.js';
+
 import { icon } from './icons.js';
 import { escapeHtml, formatDuration } from './util.js';
 
-export function outputPlaceholder(title = 'Gotowy na test?', text = 'Uruchom kod, aby zobaczyć wynik testów i output programu.') {
+export function outputPlaceholder(title = t("Gotowy na test?", "Ready for the test?"), text = t("Uruchom kod, aby zobaczyć wynik testów i output programu.", "Run the code to see the test results and program output.")) {
     return `
         <div class="output-placeholder">
             <span class="terminal-glyph">${icon('terminal')}</span>
@@ -12,7 +14,7 @@ export function outputPlaceholder(title = 'Gotowy na test?', text = 'Uruchom kod
         </div>`;
 }
 
-export function outputLoading(text = 'Uruchamiam kod na serwerze…') {
+export function outputLoading(text = t("Uruchamiam kod na serwerze…", "Running code on the server…")) {
     return `
         <div class="run-loading">
             <span class="loader"></span>
@@ -45,8 +47,8 @@ function testRow(test) {
                 <div class="test-msg">${escapeHtml(test.message || '')}</div>
                 ${showValues ? `
                 <div class="test-values">
-                    <div class="test-value"><b>Otrzymano</b><br>${escapeHtml(formatValue(test.actual))}</div>
-                    <div class="test-value"><b>Oczekiwano</b><br>${escapeHtml(formatValue(test.expected))}</div>
+                    <div class="test-value"><b>${t("Otrzymano", "Received")}</b><br>${escapeHtml(formatValue(test.actual))}</div>
+                    <div class="test-value"><b>${t("Oczekiwano", "Expected")}</b><br>${escapeHtml(formatValue(test.expected))}</div>
                 </div>` : ''}
             </div>
         </div>`;
@@ -63,8 +65,8 @@ export function renderResult(result, context = {}) {
         <div class="result-summary ${passed ? 'pass' : 'fail'}">
             <span class="result-orb">${icon(passed ? 'checkCircle' : 'xCircle')}</span>
             <div class="result-copy">
-                <div class="result-title">${passed ? (firstTime ? 'Zaliczone! Lekcja ukończona' : 'Wszystkie testy przechodzą') : 'Jeszcze nie tym razem'}</div>
-                <div class="result-sub">${passedCount}/${tests.length} testów · ${formatDuration(result.durationMs || 0)}</div>
+                <div class="result-title">${passed ? (firstTime ? t("Zaliczone! Lekcja ukończona", "Passed! Lesson completed") : t("Wszystkie testy przechodzą", "All tests pass")) : t("Jeszcze nie tym razem", "Not this time")}</div>
+                <div class="result-sub">${passedCount}/${tests.length} ${t("testów ·", "tests ·")} ${formatDuration(result.durationMs || 0)}</div>
             </div>
             ${passed && firstTime && xp > 0 ? `<span class="result-xp">+${xp} XP</span>` : ''}
         </div>
@@ -73,7 +75,7 @@ export function renderResult(result, context = {}) {
         </div>
         ${result.console ? `
             <div class="console-box">
-                <div class="console-title">${icon('terminal')} Output programu</div>
+                <div class="console-title">${icon('terminal')} ${t("Output programu", "Program output")}</div>
                 <pre class="console">${escapeHtml(result.console)}</pre>
             </div>` : ''}
         ${(result.warnings || []).length ? `
@@ -82,12 +84,12 @@ export function renderResult(result, context = {}) {
             </div>` : ''}
         ${passed ? `
             <div class="next-foot" style="margin-top:16px">
-                ${context.next ? `<a class="btn btn-success" href="#/lesson/${escapeHtml(context.next.id)}">${icon('arrowRight')} Następna lekcja</a>` : `<a class="btn btn-success" href="#/modules">${icon('checkCircle')} Wróć do modułów</a>`}
-                <button class="btn btn-soft" type="button" data-rerun>${icon('refresh')} Uruchom ponownie</button>
+                ${context.next ? `<a class="btn btn-success" href="#/lesson/${escapeHtml(context.next.id)}">${icon('arrowRight')} ${t("Następna lekcja", "Next lesson")}</a>` : `<a class="btn btn-success" href="#/modules">${icon('checkCircle')} ${t("Wróć do modułów", "Back to modules")}</a>`}
+                <button class="btn btn-soft" type="button" data-rerun>${icon('refresh')} ${t("Uruchom ponownie", "Restart")}</button>
             </div>` : `
             <div class="next-foot" style="margin-top:16px">
-                <button class="btn btn-soft" type="button" data-reveal-hints>${icon('lightbulb')} Pokaż podpowiedź</button>
-                <button class="btn btn-ghost" type="button" data-open-solution>${icon('eye')} Zobacz rozwiązanie</button>
+                <button class="btn btn-soft" type="button" data-reveal-hints>${icon('lightbulb')} ${t("Pokaż podpowiedź", "Show hint")}</button>
+                <button class="btn btn-ghost" type="button" data-open-solution>${icon('eye')} ${t("Zobacz rozwiązanie", "See solution")}</button>
             </div>`}
     `;
 }
@@ -103,23 +105,23 @@ export function renderPlaygroundResult(result) {
         return `
             <div class="result-summary fail" style="margin-bottom:12px">
                 <span class="result-orb">${icon('clock')}</span>
-                <div class="result-copy"><div class="result-title">Przekroczono limit czasu</div><div class="result-sub">Program działał dłużej niż 4 sekundy.</div></div>
+                <div class="result-copy"><div class="result-title">${t("Przekroczono limit czasu", "Timeout exceeded")}</div><div class="result-sub">${t("Program działał dłużej niż 4 sekundy.", "The program ran for more than 4 seconds.")}</div></div>
             </div>
-            <pre class="console-block is-error">${escapeHtml(stderr || 'Sprawdź, czy nie ma nieskończonej pętli.')}</pre>`;
+            <pre class="console-block is-error">${escapeHtml(stderr || t("Sprawdź, czy nie ma nieskończonej pętli.", "Check for an infinite loop."))}</pre>`;
     }
 
     return `
         ${exit !== 0 || stderr ? `
             <div class="result-summary fail" style="margin-bottom:12px">
                 <span class="result-orb">${icon('alert')}</span>
-                <div class="result-copy"><div class="result-title">Program zakończył się błędem</div><div class="result-sub">Kod wyjścia: ${exit} · ${formatDuration(result.durationMs || 0)}</div></div>
+                <div class="result-copy"><div class="result-title">${t("Program zakończył się błędem", "The program ended with an error")}</div><div class="result-sub">${t("Kod wyjścia:", "Exit code:")} ${exit} · ${formatDuration(result.durationMs || 0)}</div></div>
             </div>` : `
             <div class="result-summary pass" style="margin-bottom:12px">
                 <span class="result-orb">${icon('checkCircle')}</span>
-                <div class="result-copy"><div class="result-title">Wykonano poprawnie</div><div class="result-sub">Kod wyjścia: ${exit} · ${formatDuration(result.durationMs || 0)}</div></div>
+                <div class="result-copy"><div class="result-title">${t("Wykonano poprawnie", "Executed successfully")}</div><div class="result-sub">${t("Kod wyjścia:", "Exit code:")} ${exit} · ${formatDuration(result.durationMs || 0)}</div></div>
             </div>`}
-        ${stdout ? `<pre class="console-block">${escapeHtml(stdout)}</pre>` : `<p class="muted tiny">Program nie wypisał nic na standardowe wyjście.</p>`}
+        ${stdout ? `<pre class="console-block">${escapeHtml(stdout)}</pre>` : `<p class="muted tiny">${t("Program nie wypisał nic na standardowe wyjście.", "The program printed nothing to standard output.")}</p>`}
         ${stderr ? `<pre class="console-block is-error" style="margin-top:12px">${escapeHtml(stderr)}</pre>` : ''}
-        ${truncated ? `<div class="warning-item" style="margin-top:10px">${icon('alert')} <span>Wyjście zostało obcięte do 128 kB.</span></div>` : ''}
+        ${truncated ? `<div class="warning-item" style="margin-top:10px">${icon('alert')} <span>${t("Wyjście zostało obcięte do 128 kB.", "Output truncated to 128 kB.")}</span></div>` : ''}
     `;
 }

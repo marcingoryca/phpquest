@@ -1,5 +1,7 @@
 /* PHPQuest — paleta wyszukiwania (Ctrl+K) */
 
+import { t } from './i18n.js';
+
 import { Data } from './data.js';
 import { Store } from './store.js';
 import { icon } from './icons.js';
@@ -11,22 +13,22 @@ let previousFocus = null;
 function quickResults() {
     const next = Data.nextIncomplete((id) => Store.isComplete(id));
     return `
-        <div class="search-group-label">Na skróty</div>
+        <div class="search-group-label">${t("Na skróty", "Shortcuts")}</div>
         ${next ? `<a class="search-result" href="#/lesson/${escapeHtml(next.id)}" data-search-item>
             <span class="search-result-icon">${icon('play')}</span>
-            <span class="search-result-info"><span class="search-result-title">Kontynuuj: ${escapeHtml(next.title)}</span><span class="search-result-meta">${escapeHtml(next.moduleTitle)} · ${next.minutes} min</span></span>
+            <span class="search-result-info"><span class="search-result-title">${t("Kontynuuj:", "Continue:")} ${escapeHtml(next.title)}</span><span class="search-result-meta">${escapeHtml(next.moduleTitle)} · ${next.minutes} min</span></span>
         </a>` : ''}
         <a class="search-result" href="#/playground" data-search-item>
             <span class="search-result-icon">${icon('playground')}</span>
-            <span class="search-result-info"><span class="search-result-title">Playground PHP</span><span class="search-result-meta">Uruchom dowolny kod w sandboxie</span></span>
+            <span class="search-result-info"><span class="search-result-title">${t("Playground PHP", "Playground PHP")}</span><span class="search-result-meta">${t("Uruchom dowolny kod w sandboxie", "Run any code in the sandbox")}</span></span>
         </a>
         <a class="search-result" href="#/achievements" data-search-item>
             <span class="search-result-icon">${icon('trophy')}</span>
-            <span class="search-result-info"><span class="search-result-title">Osiągnięcia</span><span class="search-result-meta">Twoje odznaki i postępy</span></span>
+            <span class="search-result-info"><span class="search-result-title">${t("Osiągnięcia", "Achievements")}</span><span class="search-result-meta">${t("Twoje odznaki i postępy", "Your badges and progress")}</span></span>
         </a>
         <a class="search-result" href="#/settings" data-search-item>
             <span class="search-result-icon">${icon('settings')}</span>
-            <span class="search-result-info"><span class="search-result-title">Ustawienia</span><span class="search-result-meta">Motyw, edytor, eksport danych</span></span>
+            <span class="search-result-info"><span class="search-result-title">${t("Ustawienia", "Settings")}</span><span class="search-result-meta">${t("Motyw, edytor, eksport danych", "Theme, editor, data export")}</span></span>
         </a>`;
 }
 
@@ -34,11 +36,11 @@ function resultsHtml(query) {
     if (!query.trim()) return quickResults();
     const { lessons, modules } = Data.search(query);
     if (lessons.length === 0 && modules.length === 0) {
-        return `<div class="search-empty">Brak wyników dla „${escapeHtml(query)}”. Spróbuj „tablice”, „PDO” albo „enum”.</div>`;
+        return `<div class="search-empty">${t("Brak wyników dla „", "No results for \"")}${escapeHtml(query)}${t("”. Spróbuj „tablice”, „PDO” albo „enum”.", "\". Try \"arrays\", \"PDO\" or \"enum\".")}</div>`;
     }
 
     return `
-        ${lessons.length ? `<div class="search-group-label">Lekcje (${lessons.length})</div>` : ''}
+        ${lessons.length ? `<div class="search-group-label">${t("Lekcje (", "Lessons (")}${lessons.length})</div>` : ''}
         ${lessons.slice(0, 9).map((lesson) => `
             <a class="search-result" href="#/lesson/${escapeHtml(lesson.id)}" data-search-item>
                 <span class="search-result-icon">${icon('code')}</span>
@@ -47,13 +49,13 @@ function resultsHtml(query) {
                     <span class="search-result-meta">${markQuery(lesson.moduleTitle, query)} · ${lesson.minutes} min · ${lesson.xp} XP</span>
                 </span>
             </a>`).join('')}
-        ${modules.length ? `<div class="search-group-label">Moduły (${modules.length})</div>` : ''}
+        ${modules.length ? `<div class="search-group-label">${t("Moduły (", "Modules (")}${modules.length})</div>` : ''}
         ${modules.slice(0, 4).map((module) => `
             <a class="search-result" href="#/module/${escapeHtml(module.id)}" data-search-item>
                 <span class="search-result-icon">${icon(module.icon)}</span>
                 <span class="search-result-info">
                     <span class="search-result-title">${markQuery(module.title, query)}</span>
-                    <span class="search-result-meta">Moduł ${String(module.number).padStart(2, '0')} · ${module.lessons.length} lekcji</span>
+                    <span class="search-result-meta">${t("Moduł", "Module")} ${String(module.number).padStart(2, '0')} · ${module.lessons.length} ${t("lekcji", "lessons")}</span>
                 </span>
             </a>`).join('')}`;
 }
@@ -92,17 +94,17 @@ export function openSearch() {
     const overlay = document.createElement('div');
     overlay.className = 'overlay search-overlay';
     overlay.innerHTML = `
-        <div class="search-box" role="dialog" aria-modal="true" aria-label="Szukaj w PHPQuest">
+        <div class="search-box" role="dialog" aria-modal="true" aria-label="${t("Szukaj w PHPQuest", "Search PHPQuest")}">
             <div class="search-field">
                 ${icon('search')}
-                <input type="search" placeholder="Szukaj lekcji, modułów, tematów…" autocomplete="off" spellcheck="false" aria-label="Szukaj">
+                <input type="search" placeholder="${t("Szukaj lekcji, modułów, tematów…", "Search for lessons, modules, topics…")}" autocomplete="off" spellcheck="false" aria-label="${t("Szukaj", "Search")}">
                 <kbd class="kbd">Esc</kbd>
             </div>
             <div class="search-results" data-search-results>${quickResults()}</div>
             <div class="search-foot">
-                <span><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> nawigacja</span>
-                <span><kbd class="kbd">Enter</kbd> otwórz</span>
-                <span><kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">K</kbd> zamknij</span>
+                <span><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> ${t("nawigacja", "navigation")}</span>
+                <span><kbd class="kbd">Enter</kbd> ${t("otwórz", "open")}</span>
+                <span><kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">K</kbd> ${t("zamknij", "close")}</span>
             </div>
         </div>`;
     document.getElementById('overlay-root')?.appendChild(overlay);

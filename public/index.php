@@ -15,6 +15,21 @@ $jsVersion = (string) @filemtime(__DIR__ . '/assets/js/app.js');
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238b5cf6'/%3E%3Cpath d='M22 20 12 32l10 12M42 20l10 12-10 12' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='m36 16-8 32' fill='none' stroke='%23fbbf24' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
     <script>
         (function () {
+            var lang = 'pl';
+            try {
+                var q = new URLSearchParams(location.search).get('lang');
+                if (q === 'en' || q === 'pl') lang = q;
+                else {
+                    var savedLang = localStorage.getItem('phpquest-lang');
+                    if (savedLang === 'en' || savedLang === 'pl') lang = savedLang;
+                }
+            } catch (error) { /* ignore */ }
+            document.documentElement.lang = lang;
+            if (lang === 'en') {
+                document.title = "PHPQuest — an interactive PHP academy";
+                var desc = document.querySelector('meta[name="description"]');
+                if (desc) desc.setAttribute('content', "PHPQuest — an interactive PHP academy. 50 lessons, a real code editor and tests from the basics to application architecture.");
+            }
             try {
                 var saved = JSON.parse(localStorage.getItem('phpquest:v1') || '{}');
                 var theme = saved && saved.profile && saved.profile.theme ? saved.profile.theme : 'dark';
@@ -34,7 +49,7 @@ $jsVersion = (string) @filemtime(__DIR__ . '/assets/js/app.js');
     <link rel="stylesheet" href="assets/vendor/codemirror/theme/material-darker.min.css">
 </head>
 <body>
-    <a class="skip-link" href="#main-content">Przejdź do treści</a>
+    <a class="skip-link" href="#main-content"><span class="lang-pl">Przejdź do treści</span><span class="lang-en">Skip to content</span></a>
 
     <div id="app" class="app is-booting" aria-busy="true">
         <div class="boot-screen">
@@ -44,7 +59,7 @@ $jsVersion = (string) @filemtime(__DIR__ . '/assets/js/app.js');
                 <span class="logo-brace">}</span>
             </div>
             <p class="boot-title">PHPQuest</p>
-            <p class="boot-subtitle">Ładujemy Twoją ścieżkę nauki…</p>
+            <p class="boot-subtitle"><span class="lang-pl">Ładujemy Twoją ścieżkę nauki…</span><span class="lang-en">Loading your learning path…</span></p>
             <div class="boot-bar"><span></span></div>
         </div>
     </div>
@@ -56,8 +71,8 @@ $jsVersion = (string) @filemtime(__DIR__ . '/assets/js/app.js');
 
     <noscript>
         <div class="noscript-card">
-            <h1>PHPQuest potrzebuje JavaScriptu</h1>
-            <p>Włącz JavaScript w przeglądarce, aby korzystać z edytora kodu, testów i śledzenia postępów.</p>
+            <h1><span class="lang-pl">PHPQuest potrzebuje JavaScriptu</span><span class="lang-en">PHPQuest requires JavaScript</span></h1>
+            <p><span class="lang-pl">Włącz JavaScript w przeglądarce, aby korzystać z edytora kodu, testów i śledzenia postępów.</span><span class="lang-en">Enable JavaScript in your browser to use the code editor, tests and progress tracking.</span></p>
         </div>
     </noscript>
 

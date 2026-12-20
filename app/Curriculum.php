@@ -11,26 +11,34 @@ namespace App;
  */
 final class Curriculum
 {
-    /** @var array<int, array<string, mixed>>|null */
-    private static ?array $modules = null;
+    /** @var array<string, array<int, array<string, mixed>>> */
+    private static array $modules = [];
 
-    /** @var array<string, array<string, mixed>>|null */
-    private static ?array $lessons = null;
+    /** @var array<string, array<string, array<string, mixed>>> */
+    private static array $lessons = [];
 
-    /** @var array<string, array{lesson: array<string, mixed>, module: array<string, mixed>}>|null */
-    private static ?array $exercises = null;
+    /** @var array<string, array<string, array{lesson: array<string, mixed>, module: array<string, mixed>}>> */
+    private static array $exercises = [];
 
     /**
      * @return array<int, array<string, mixed>>
      */
-    public static function modules(): array
+    public static function modules(?string $lang = null): array
     {
-        if (self::$modules !== null) {
-            return self::$modules;
+        $lang = $lang === 'en' || ($lang === null && Lang::isEn()) ? 'en' : 'pl';
+        if (isset(self::$modules[$lang])) {
+            return self::$modules[$lang];
         }
 
-        $data = require PQ_CONTENT . '/curriculum.php';
-        $modules = $data['modules'] ?? [];
+        $files = glob(PQ_CONTENT . '/modules' . ($lang === 'en' ? '/en' : '') . '/*.php') ?: [];
+        sort($files, SORT_STRING);
+        $modules = [];
+        foreach ($files as $file) {
+            $module = require $file;
+            if (is_array($module) && isset($module['id'])) {
+                $modules[] = $module;
+            }
+        }
 
         foreach ($modules as $moduleIndex => &$module) {
             $module['number'] = $moduleIndex + 1;
@@ -59,41 +67,43 @@ final class Curriculum
         }
         unset($module);
 
-        self::$modules = $modules;
-        return self::$modules;
+        self::$modules[$lang] = $modules;
+        return self::$modules[$lang];
     }
 
     /**
      * @return array<int, array<string, mixed>>
      */
-    public static function lessons(): array
+    public static function lessons(?string $lang = null): array
     {
-        if (self::$lessons !== null) {
-            return self::$lessons;
+        $lang = $lang === 'en' || ($lang === null && Lang::isEn()) ? 'en' : 'pl';
+        if (isset(self::$lessons[$lang])) {
+            return self::$lessons[$lang];
         }
 
         $lessons = [];
-        foreach (self::modules() as $module) {
+        foreach (self::modules($lang) as $module) {
             foreach ($module['lessons'] as $lesson) {
                 $lessons[$lesson['id']] = $lesson;
             }
         }
 
-        self::$lessons = $lessons;
-        return self::$lessons;
+        self::$lessons[$lang] = $lessons;
+        return self::$lessons[$lang];
     }
 
     /**
      * @return array{lesson: array<string, mixed>, module: array<string, mixed>}|null
      */
-    public static function findExercise(string $id): ?array
+    public static function findExercise(string $id, ?string $lang = null): ?array
     {
-        if (self::$exercises === null) {
-            self::$exercises = [];
-            foreach (self::modules() as $module) {
+        $lang = $lang === 'en' || ($lang === null && Lang::isEn()) ? 'en' : 'pl';
+        if (!isset(self::$exercises[$lang])) {
+            self::$exercises[$lang] = [];
+            foreach (self::modules($lang) as $module) {
                 foreach ($module['lessons'] as $lesson) {
                     if (isset($lesson['exercise'])) {
-                        self::$exercises[$lesson['exercise']['id']] = [
+                        self::$exercises[$lang][$lesson['exercise']['id']] = [
                             'lesson' => $lesson,
                             'module' => $module,
                         ];
@@ -102,15 +112,15 @@ final class Curriculum
             }
         }
 
-        return self::$exercises[$id] ?? null;
+        return self::$exercises[$lang][$id] ?? null;
     }
 
     /**
      * @return array{lesson: array<string, mixed>, module: array<string, mixed>}|null
      */
-    public static function findLesson(string $id): ?array
+    public static function findLesson(string $id, ?string $lang = null): ?array
     {
-        foreach (self::modules() as $module) {
+        foreach (self::modules($lang) as $module) {
             foreach ($module['lessons'] as $lesson) {
                 if ($lesson['id'] === $id) {
                     return ['lesson' => $lesson, 'module' => $module];
@@ -124,14 +134,15 @@ final class Curriculum
     /**
      * @return array<string, mixed>
      */
-    public static function publicData(): array
+    public static function publicData(?string $lang = null): array
     {
+        $lang = $lang === 'en' || ($lang === null && Lang::isEn()) ? 'en' : 'pl';
         $modules = [];
         $totalLessons = 0;
         $totalMinutes = 0;
         $totalXp = 0;
 
-        foreach (self::modules() as $module) {
+        foreach (self::modules($lang) as $module) {
             $lessons = [];
 
             foreach ($module['lessons'] as $lesson) {
@@ -229,9 +240,9 @@ final class Curriculum
     /**
      * @return array<string, mixed>
      */
-    public static function solutionPayload(string $exerciseId): ?array
+    public static function solutionPayload(string $exerciseId, ?string $lang = null): ?array
     {
-        $found = self::findExercise($exerciseId);
+        $found = self::findExercise($exerciseId, $lang);
         if ($found === null) {
             return null;
         }

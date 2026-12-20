@@ -54,6 +54,67 @@ foreach ($modules as $module) {
     }
 }
 
+
+// Walidacja angielskiej wersji treści (struktura, parytet testów z PL).
+$modulesEn = Curriculum::modules('en');
+if (count($modulesEn) !== count($modules)) {
+    $errors[] = 'Inna liczba modułów EN niż PL: ' . count($modulesEn) . ' vs ' . count($modules);
+}
+$plLessonsForEn = [];
+foreach ($modules as $plModuleForEn) {
+    foreach ($plModuleForEn['lessons'] as $plLessonForEn) {
+        $plLessonsForEn[$plLessonForEn['id']] = $plLessonForEn;
+    }
+}
+foreach ($modulesEn as $enModule) {
+    foreach ($enModule['lessons'] as $enLesson) {
+        $enId = $enLesson['id'];
+        $plLessonForEn = $plLessonsForEn[$enId] ?? null;
+        if ($plLessonForEn === null) {
+            $errors[] = 'Lekcja EN bez odpowiednika PL: ' . $enId;
+            continue;
+        }
+        foreach (['title', 'summary', 'minutes', 'xp', 'objectives', 'content'] as $enField) {
+            if (!array_key_exists($enField, $enLesson) || $enLesson[$enField] === '' || $enLesson[$enField] === []) {
+                $errors[] = 'Lekcja EN ' . $enId . ' nie ma pola ' . $enField;
+            }
+        }
+        if (!isset($enLesson['exercise'])) {
+            $errors[] = 'Lekcja EN ' . $enId . ' nie ma zadania';
+            continue;
+        }
+        $enExercise = $enLesson['exercise'];
+        foreach (['prompt', 'instructions', 'starterCode', 'solution', 'hints', 'tests'] as $enField) {
+            if (!array_key_exists($enField, $enExercise)) {
+                $errors[] = 'Zadanie EN ' . ($enExercise['id'] ?? $enId) . ' nie ma pola ' . $enField;
+            }
+        }
+        $plExerciseForEn = $plLessonForEn['exercise'] ?? null;
+        if ($plExerciseForEn === null) {
+            $errors[] = 'Zadanie EN bez odpowiednika PL: ' . $enId;
+            continue;
+        }
+        if (count($enExercise['hints'] ?? []) !== count($plExerciseForEn['hints'] ?? [])) {
+            $errors[] = 'Zadanie EN ' . $enExercise['id'] . ' ma inną liczbę podpowiedzi niż PL';
+        }
+        if (count($enExercise['tests'] ?? []) !== count($plExerciseForEn['tests'] ?? [])) {
+            $errors[] = 'Zadanie EN ' . $enExercise['id'] . ' ma inną liczbę testów niż PL';
+            continue;
+        }
+        foreach (($plExerciseForEn['tests'] ?? []) as $testIndex => $plTestCase) {
+            $enTestCase = $enExercise['tests'][$testIndex] ?? [];
+            foreach ($plTestCase as $testKey => $testValue) {
+                if (in_array($testKey, ['name', 'message'], true)) {
+                    continue;
+                }
+                if (!array_key_exists($testKey, $enTestCase) || $enTestCase[$testKey] !== $testValue) {
+                    $errors[] = 'Test EN ' . $enExercise['id'] . " #$testIndex różni się w polu $testKey";
+                }
+            }
+        }
+    }
+}
+
 if ($errors !== []) {
     echo "BŁĘDY STRUKTURY:\n";
     foreach ($errors as $error) {

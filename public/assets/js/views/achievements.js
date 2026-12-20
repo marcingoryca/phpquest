@@ -1,5 +1,7 @@
 /* PHPQuest — osiągnięcia */
 
+import { t } from '../i18n.js';
+
 import { Store } from '../store.js';
 import { icon } from '../icons.js';
 import { escapeHtml, formatNumber, formatDate, pct, renderProgress } from '../util.js';
@@ -15,18 +17,18 @@ export function achievementsView() {
         <div class="page">
             <div class="playground-hero">
                 <div>
-                    <span class="eyebrow">${icon('trophy')} Twoje trofea</span>
-                    <h1>Osiągnięcia</h1>
-                    <p>Kamienie milowe nauki, serie dni i dowody na to, że nie poddajesz się przy pierwszym błędzie. Odznaki przyznajemy automatycznie na podstawie postępów zapisanych w tej przeglądarce.</p>
+                    <span class="eyebrow">${icon('trophy')} ${t("Twoje trofea", "Your trophies")}</span>
+                    <h1>${t("Osiągnięcia", "Achievements")}</h1>
+                    <p>${t("Kamienie milowe nauki, serie dni i dowody na to, że nie poddajesz się przy pierwszym błędzie. Odznaki przyznajemy automatycznie na podstawie postępów zapisanych w tej przeglądarce.", "Learning milestones, streaks of days, and proof that you don't give up at the first mistake. We award badges automatically based on your progress saved in this browser.")}</p>
                 </div>
-                <a class="btn btn-soft" href="#/dashboard">${icon('dashboard')} Wróć na pulpit</a>
+                <a class="btn btn-soft" href="#/dashboard">${icon('dashboard')} ${t("Wróć na pulpit", "Back to dashboard")}</a>
             </div>
 
             <section class="achievements-hero" style="margin-top:22px">
                 <div class="achievement-ring" style="--pct:${percent}"><span>${percent}%</span></div>
                 <div class="achievements-hero-copy">
-                    <h2>${earned.length} z ${achievements.length} odznak</h2>
-                    <p>Poziom ${level.level} — ${escapeHtml(level.title)} · ${formatNumber(level.xp)} XP · seria ${streak} ${streak === 1 ? 'dnia' : 'dni'}</p>
+                    <h2>${earned.length} ${t("z", "of")} ${achievements.length} ${t("odznak", "badges")}</h2>
+                    <p>${t("Poziom", "Level")} ${level.level} — ${escapeHtml(level.title)} · ${formatNumber(level.xp)} ${t("XP · seria", "XP · series")} ${streak} ${streak === 1 ? t("dnia", "day") : t("dni", "days")}</p>
                 </div>
                 <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
                     <span class="pill pill-xp">${icon('bolt')} ${formatNumber(level.xp)} XP</span>
@@ -41,7 +43,7 @@ export function achievementsView() {
                         <div class="ach-copy">
                             <div class="ach-title">
                                 ${escapeHtml(achievement.title)}
-                                ${achievement.earned ? `<span title="Zdobyte">${icon('checkCircle')}</span>` : ''}
+                                ${achievement.earned ? `<span title="${t("Zdobyte", "Earned")}">${icon('checkCircle')}</span>` : ''}
                             </div>
                             <p class="ach-desc">${escapeHtml(achievement.desc)}</p>
                             ${achievement.earned
@@ -55,8 +57,8 @@ export function achievementsView() {
                 <div class="achievements-hero">
                     <span class="stat-icon amber" style="width:52px;height:52px">${icon('bolt')}</span>
                     <div class="achievements-hero-copy">
-                        <h2>Jak zdobywać XP?</h2>
-                        <p>XP przyznajemy wyłącznie za pierwsze ukończenie lekcji. Powtórki są bezpłatne i nie zabierają punktów. Osiągnięcia sprawdzają się przy każdym zaliczonym zadaniu i uruchomieniu playgrounda.</p>
+                        <h2>${t("Jak zdobywać XP?", "How to get XP?")}</h2>
+                        <p>${t("XP przyznajemy wyłącznie za pierwsze ukończenie lekcji. Powtórki są bezpłatne i nie zabierają punktów. Osiągnięcia sprawdzają się przy każdym zaliczonym zadaniu i uruchomieniu playgrounda.", "XP is only awarded for the first time you complete a lesson. Replays are free and do not cost points. Achievements are used for each completed task and launch of the playground.")}</p>
                     </div>
                 </div>
             </section>

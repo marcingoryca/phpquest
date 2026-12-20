@@ -1,5 +1,7 @@
 /* PHPQuest — narzędzia wspólne */
 
+import { t } from './i18n.js';
+
 import { icon } from './icons.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
@@ -87,9 +89,9 @@ export function formatShortDate(iso) {
 export function relativeDay(iso) {
     if (!iso) return '—';
     const diff = dayDiff(dateKey(new Date(iso)), dateKey());
-    if (diff === 0) return 'dziś';
-    if (diff === 1) return 'wczoraj';
-    if (diff > 1 && diff < 7) return `${diff} dni temu`;
+    if (diff === 0) return t("dziś", "today");
+    if (diff === 1) return t("wczoraj", "yesterday");
+    if (diff > 1 && diff < 7) return `${diff} ${t("dni temu", "days ago")}`;
     return formatShortDate(iso);
 }
 
@@ -188,7 +190,7 @@ export function toast(title, message = '', type = 'info', timeout = 4200) {
             <div class="toast-title">${escapeHtml(title)}</div>
             ${message ? `<div class="toast-msg">${escapeHtml(message)}</div>` : ''}
         </div>
-        <button class="toast-close" type="button" aria-label="Zamknij powiadomienie">${icon('x')}</button>`;
+        <button class="toast-close" type="button" aria-label="${t("Zamknij powiadomienie", "Close notification")}">${icon('x')}</button>`;
     root.appendChild(node);
 
     let closed = false;
@@ -243,7 +245,7 @@ export function openModal(options = {}) {
                     <div class="modal-title">${escapeHtml(title)}</div>
                     ${subtitle ? `<div class="modal-sub">${escapeHtml(subtitle)}</div>` : ''}
                 </div>
-                <button class="icon-btn modal-close" type="button" data-modal-close aria-label="Zamknij okno">${icon('x')}</button>
+                <button class="icon-btn modal-close" type="button" data-modal-close aria-label="${t("Zamknij okno", "Close window")}">${icon('x')}</button>
             </div>
             <div class="modal-body">${body}</div>
             ${foot ? `<div class="modal-foot">${foot}</div>` : ''}
@@ -292,10 +294,10 @@ export function openModal(options = {}) {
 
 export function confirmDialog(options = {}) {
     const {
-        title = 'Potwierdź akcję',
+        title = t("Potwierdź akcję", "Confirm the action"),
         message = '',
-        confirmLabel = 'Potwierdź',
-        cancelLabel = 'Anuluj',
+        confirmLabel = t("Potwierdź", "Confirm"),
+        cancelLabel = t("Anuluj", "Cancel"),
         danger = false,
         iconName = 'alert',
     } = options;
@@ -432,7 +434,7 @@ export function attachCopyButtons(root) {
                 ? btn.closest('.code-block')?.querySelector('code')?.textContent || ''
                 : target;
             const ok = await copyText(source || '');
-            toast(ok ? 'Skopiowano' : 'Nie udało się skopiować', ok ? 'Kod jest w schowku.' : 'Zaznacz kod ręcznie.', ok ? 'success' : 'error', 2200);
+            toast(ok ? t("Skopiowano", "Copied") : t("Nie udało się skopiować", "Failed to copy"), ok ? t("Kod jest w schowku.", "The code is in the clipboard.") : t("Zaznacz kod ręcznie.", "Select the code manually."), ok ? 'success' : 'error', 2200);
         });
     });
 }

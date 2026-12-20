@@ -115,7 +115,7 @@ final class Sandbox
 
             return [
                 'stdout' => '',
-                'stderr' => 'Nie udało się uruchomić procesu PHP.',
+                'stderr' => Lang::t('Nie udało się uruchomić procesu PHP.', 'Failed to start the PHP process.'),
                 'exitCode' => -1,
                 'timedOut' => false,
                 'truncated' => false,
@@ -223,7 +223,7 @@ final class Sandbox
 
         $directory = PQ_RUNS . '/' . date('Ymd-His') . '-' . bin2hex(random_bytes(6));
         if (!@mkdir($directory, 0775, true) && !is_dir($directory)) {
-            throw new \RuntimeException('Nie można utworzyć katalogu roboczego.');
+            throw new \RuntimeException(Lang::t('Nie można utworzyć katalogu roboczego.', 'Cannot create the working directory.'));
         }
 
         return $directory;

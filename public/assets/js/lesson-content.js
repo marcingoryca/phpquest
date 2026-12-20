@@ -1,5 +1,7 @@
 /* PHPQuest — renderowanie treści lekcji (bloki z serwera) */
 
+import { t } from './i18n.js';
+
 import { icon } from './icons.js';
 import { escapeHtml } from './util.js';
 
@@ -15,8 +17,8 @@ function codeBlock(block) {
         <div class="code-block">
             <div class="code-block-head">
                 <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="code-caption">${escapeHtml(block.caption || 'Przykład PHP')}</span>
-                <button class="copy-code" type="button" data-copy="self" aria-label="Kopiuj kod">${icon('copy')} Kopiuj</button>
+                <span class="code-caption">${escapeHtml(block.caption || t("Przykład PHP", "PHP example"))}</span>
+                <button class="copy-code" type="button" data-copy="self" aria-label="${t("Kopiuj kod", "Copy code")}">${icon('copy')} ${t("Kopiuj", "Copy")}</button>
             </div>
             <pre><code>${block.html || escapeHtml(block.code || '')}</code></pre>
         </div>`;
@@ -75,7 +77,7 @@ export function renderObjectives(objectives, lesson) {
     if (!Array.isArray(objectives) || objectives.length === 0) return '';
     return `
         <div class="objectives-card">
-            <div class="objectives-head">${icon('target')} Czego się nauczysz</div>
+            <div class="objectives-head">${icon('target')} ${t("Czego się nauczysz", "What you will learn")}</div>
             <ul class="objectives-list">
                 ${objectives.map((objective) => `<li>${icon('check')} <span>${escapeHtml(objective)}</span></li>`).join('')}
             </ul>

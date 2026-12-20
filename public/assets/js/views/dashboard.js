@@ -1,5 +1,7 @@
 /* PHPQuest — pulpit */
 
+import { t } from '../i18n.js';
+
 import { Data } from '../data.js';
 import { Store } from '../store.js';
 import { icon } from '../icons.js';
@@ -23,19 +25,19 @@ export function dashboardView() {
     const continueCard = allDone ? `
         <div class="next-card">
             <div class="next-top">
-                <span class="next-label">${icon('crown')} Komplet</span>
-                <span class="next-module">Wszystkie moduły</span>
+                <span class="next-label">${icon('crown')} ${t("Komplet", "Completionist")}</span>
+                <span class="next-module">${t("Wszystkie moduły", "All modules")}</span>
             </div>
-            <h2 class="next-title">Masz za sobą całą ścieżkę PHP! 🎉</h2>
-            <p class="next-desc">Ukończone 50 lekcji, ${formatNumber(xp)} XP i ${formatMinutes(minutes)} nauki. Wróć do dowolnego tematu, uruchamiaj eksperymenty w playgroundzie albo odśwież wiedzę o architekturze.</p>
+            <h2 class="next-title">${t("Masz za sobą całą ścieżkę PHP! 🎉", "You've covered the entire PHP path! 🎉")}</h2>
+            <p class="next-desc">${t("Ukończone 50 lekcji,", "50 lessons completed,")} ${formatNumber(xp)} ${t("XP i", "XP and")} ${formatMinutes(minutes)} ${t("nauki. Wróć do dowolnego tematu, uruchamiaj eksperymenty w playgroundzie albo odśwież wiedzę o architekturze.", "learning. Return to any topic, run experiments in the playground or refresh your architecture knowledge.")}</p>
             <div class="next-foot">
-                <a class="btn btn-primary" href="#/playground">${icon('playground')} Otwórz playground</a>
-                <a class="btn btn-soft" href="#/achievements">${icon('trophy')} Zobacz osiągnięcia</a>
+                <a class="btn btn-primary" href="#/playground">${icon('playground')} ${t("Otwórz playground", "Open the playground")}</a>
+                <a class="btn btn-soft" href="#/achievements">${icon('trophy')} ${t("Zobacz osiągnięcia", "View achievements")}</a>
             </div>
         </div>` : `
         <div class="next-card">
             <div class="next-top">
-                <span class="next-label">${icon('play')} ${done === 0 ? 'Zacznij tutaj' : 'Kontynuuj naukę'}</span>
+                <span class="next-label">${icon('play')} ${done === 0 ? t("Zacznij tutaj", "Start here") : t("Kontynuuj naukę", "Continue learning")}</span>
                 <span class="next-module">${escapeHtml(nextModule.title)} · ${next.moduleNumber}/10</span>
             </div>
             <h2 class="next-title">${escapeHtml(next.title)}</h2>
@@ -43,13 +45,13 @@ export function dashboardView() {
             <div class="next-meta">
                 <span class="meta-chip">${icon('clock')} <strong>${next.minutes} min</strong></span>
                 <span class="meta-chip">${icon('bolt')} <strong>${next.xp} XP</strong></span>
-                <span class="meta-chip">${icon('code')} <strong>${next.exercise?.testCount || 0}</strong> ${next.exercise?.testCount === 1 ? 'test' : 'testów'}</span>
+                <span class="meta-chip">${icon('code')} <strong>${next.exercise?.testCount || 0}</strong> ${next.exercise?.testCount === 1 ? 'test' : t("testów", "tests")}</span>
             </div>
             <div class="next-foot">
-                <a class="btn btn-primary" href="#/lesson/${escapeHtml(next.id)}">${icon('play')} ${done === 0 ? 'Rozpocznij lekcję' : 'Wróć do lekcji'}</a>
+                <a class="btn btn-primary" href="#/lesson/${escapeHtml(next.id)}">${icon('play')} ${done === 0 ? t("Rozpocznij lekcję", "Start the lesson") : t("Wróć do lekcji", "Back to lesson")}</a>
                 <div class="next-progress">
                     ${renderProgress(moduleProgress.pct)}
-                    <div class="progress-meta"><span>Moduł: ${moduleProgress.done}/${moduleProgress.total} lekcji</span><span>${moduleProgress.pct}%</span></div>
+                    <div class="progress-meta"><span>${t("Moduł:", "Module:")} ${moduleProgress.done}/${moduleProgress.total} ${t("lekcji", "lessons")}</span><span>${moduleProgress.pct}%</span></div>
                 </div>
             </div>
         </div>`;
@@ -58,14 +60,14 @@ export function dashboardView() {
         <div class="page">
             <section class="hero">
                 <div class="hero-copy">
-                    <span class="eyebrow">${icon('sparkles')} Interaktywna akademia PHP</span>
-                    <h1 class="hero-title">Cześć, ${escapeHtml(name)}. <span class="grad">Kodujesz dalej?</span></h1>
+                    <span class="eyebrow">${icon('sparkles')} ${t("Interaktywna akademia PHP", "Interactive PHP academy")}</span>
+                    <h1 class="hero-title">${t("Cześć,", "Hello,")} ${escapeHtml(name)}. <span class="grad">${t("Kodujesz dalej?", "Are you still coding?")}</span></h1>
                     <p class="hero-sub">${done === 0
-                        ? 'Pięćdziesiąt lekcji, prawdziwy edytor i testy, które od razu sprawdzają Twój kod. Od pierwszego <code>echo</code> aż po architekturę aplikacji.'
-                        : `Masz za sobą <strong>${done} z ${total}</strong> lekcji. Do kolejnego poziomu zostało Ci ${Math.max(0, level.next - xp)} XP — bez presji, liczy się każdy uruchomiony test.`}</p>
+                        ? `${t("Pięćdziesiąt lekcji, prawdziwy edytor i testy, które od razu sprawdzają Twój kod. Od pierwszego", "Fifty lessons, a real editor, and tests that immediately check your code. From the first one")} <code>echo</code> ${t("aż po architekturę aplikacji.", "down to the application architecture.")}`
+                        : `${t("Masz za sobą", "You have completed")} <strong>${done} ${t("z", "of")} ${total}</strong> ${t("lekcji. Do kolejnego poziomu zostało Ci", "lessons. You've got the next level left")} ${Math.max(0, level.next - xp)} ${t("XP — bez presji, liczy się każdy uruchomiony test.", "XP — no pressure, every test you run counts.")}`}</p>
                     <div class="hero-actions">
-                        <a class="btn btn-primary" href="${allDone ? '#/playground' : `#/lesson/${escapeHtml(next.id)}`}">${icon(allDone ? 'playground' : 'play')} ${allDone ? 'Eksperymentuj w playgroundzie' : (done === 0 ? 'Zacznij od podstaw' : 'Kontynuuj naukę')}</a>
-                        <a class="btn btn-soft" href="#/modules">${icon('modules')} Przeglądaj moduły</a>
+                        <a class="btn btn-primary" href="${allDone ? '#/playground' : `#/lesson/${escapeHtml(next.id)}`}">${icon(allDone ? 'playground' : 'play')} ${allDone ? t("Eksperymentuj w playgroundzie", "Experiment in the playground") : (done === 0 ? t("Zacznij od podstaw", "Start with the basics") : t("Kontynuuj naukę", "Continue learning"))}</a>
+                        <a class="btn btn-soft" href="#/modules">${icon('modules')} ${t("Przeglądaj moduły", "Browse modules")}</a>
                     </div>
                 </div>
                 <div class="hero-art" aria-hidden="true">
@@ -73,18 +75,18 @@ export function dashboardView() {
                         <div class="orbit-ring"></div>
                         <div class="orbit-ring ring-2"></div>
                         <div class="orbit-core">&lt;?&gt;</div>
-                        <span class="orbit-chip c1">${icon('checkCircle')} ${done}/${total} lekcji</span>
+                        <span class="orbit-chip c1">${icon('checkCircle')} ${done}/${total} ${t("lekcji", "lessons")}</span>
                         <span class="orbit-chip c2">${icon('bolt')} ${formatNumber(xp)} XP</span>
-                        <span class="orbit-chip c3">${icon('flame')} ${streak} dni serii</span>
+                        <span class="orbit-chip c3">${icon('flame')} ${streak} ${t("dni serii", "days of the series")}</span>
                     </div>
                 </div>
             </section>
 
             <div class="stats-grid">
-                ${statCard('book', `${done}<small>/ ${total}</small>`, 'Ukończone lekcje', 'green')}
-                ${statCard('bolt', formatNumber(xp), 'Punkty doświadczenia')}
-                ${statCard('flame', `${streak}<small>${streak === 1 ? ' dzień' : ' dni'}</small>`, 'Seria nauki', 'orange')}
-                ${statCard('clock', formatMinutes(minutes), 'Czas z lekcjami', 'cyan')}
+                ${statCard('book', `${done}<small>/ ${total}</small>`, t("Ukończone lekcje", "Completed lessons"), 'green')}
+                ${statCard('bolt', formatNumber(xp), t("Punkty doświadczenia", "Experience points"))}
+                ${statCard('flame', `${streak}<small>${streak === 1 ? ` ${t("dzień", "day")}` : ` ${t("dni", "days")}`}</small>`, t("Seria nauki", "Learning streak"), 'orange')}
+                ${statCard('clock', formatMinutes(minutes), t("Czas z lekcjami", "Time with lessons"), 'cyan')}
             </div>
 
             <div class="dash-grid">
@@ -95,10 +97,10 @@ export function dashboardView() {
             <section class="section">
                 <div class="section-head">
                     <div>
-                        <h2 class="section-title">${icon('modules')} Twoja ścieżka</h2>
-                        <p class="section-sub">Dziesięć modułów — od fundamentów języka po architekturę aplikacji.</p>
+                        <h2 class="section-title">${icon('modules')} ${t("Twoja ścieżka", "Your path")}</h2>
+                        <p class="section-sub">${t("Dziesięć modułów — od fundamentów języka po architekturę aplikacji.", "Ten modules — from language foundations to application architecture.")}</p>
                     </div>
-                    <a class="link-more" href="#/modules">Wszystkie moduły ${icon('arrowRight')}</a>
+                    <a class="link-more" href="#/modules">${t("Wszystkie moduły", "All modules")} ${icon('arrowRight')}</a>
                 </div>
                 <div class="cards-grid">
                     ${Data.modules.slice(0, 6).map(moduleCard).join('')}
@@ -108,14 +110,14 @@ export function dashboardView() {
             <section class="section">
                 <div class="section-head">
                     <div>
-                        <h2 class="section-title">${icon('glasses')} Twój poziom: ${level.level} — ${escapeHtml(level.title)}</h2>
-                        <p class="section-sub">${level.into} / ${level.needed} XP do poziomu ${level.level + 1}. XP zdobywasz tylko za pierwsze ukończenie lekcji.</p>
+                        <h2 class="section-title">${icon('glasses')} ${t("Twój poziom:", "Your level:")} ${level.level} — ${escapeHtml(level.title)}</h2>
+                        <p class="section-sub">${level.into} / ${level.needed} XP ${t("do poziomu", "to level")} ${level.level + 1}${t(". XP zdobywasz tylko za pierwsze ukończenie lekcji.", ". You only earn XP for completing a lesson the first time.")}</p>
                     </div>
-                    <a class="link-more" href="#/achievements">Osiągnięcia ${icon('arrowRight')}</a>
+                    <a class="link-more" href="#/achievements">${t("Osiągnięcia", "Achievements")} ${icon('arrowRight')}</a>
                 </div>
                 <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px">
                     ${renderProgress(level.pct)}
-                    <div class="progress-meta"><span>${formatNumber(xp)} XP łącznie</span><span>Poziom ${level.level}</span></div>
+                    <div class="progress-meta"><span>${formatNumber(xp)} ${t("XP łącznie", "Total XP")}</span><span>${t("Poziom", "Level")} ${level.level}</span></div>
                 </div>
             </section>
 
@@ -123,8 +125,8 @@ export function dashboardView() {
             <section class="section">
                 <div class="section-head">
                     <div>
-                        <h2 class="section-title">${icon('clock')} Ostatnio ukończone</h2>
-                        <p class="section-sub">Powtórka nigdy nie boli — wróć do dowolnego tematu.</p>
+                        <h2 class="section-title">${icon('clock')} ${t("Ostatnio ukończone", "Recently completed")}</h2>
+                        <p class="section-sub">${t("Powtórka nigdy nie boli — wróć do dowolnego tematu.", "Review never hurts — go back to any topic.")}</p>
                     </div>
                 </div>
                 <div class="module-lesson-list">

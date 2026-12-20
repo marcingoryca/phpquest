@@ -1,5 +1,7 @@
 /* PHPQuest — postęp, XP, seria dni i osiągnięcia (localStorage) */
 
+import { t } from './i18n.js';
+
 import { Data } from './data.js';
 import { dateKey, dayDiff, pct } from './util.js';
 
@@ -7,17 +9,17 @@ const STORAGE_KEY = 'phpquest:v1';
 const LEVEL_STEP = 200;
 
 export const LEVEL_TITLES = [
-    'Nowicjusz',
-    'Odkrywca',
-    'Adept',
-    'Kodujący',
-    'Konstruktor',
-    'Inżynier',
-    'Architekt',
-    'Mistrz PHP',
-    'Ekspert',
-    'Mentor',
-    'Legenda',
+    t("Nowicjusz", "Beginner"),
+    t("Odkrywca", "Explorer"),
+    t("Adept", "Adept"),
+    t("Kodujący", "Coder"),
+    t("Konstruktor", "Builder"),
+    t("Inżynier", "Engineer"),
+    t("Architekt", "Architect"),
+    t("Mistrz PHP", "PHP Master"),
+    t("Ekspert", "Expert"),
+    t("Mentor", "Mentor"),
+    t("Legenda", "Legend"),
 ];
 
 function defaults() {
@@ -289,7 +291,7 @@ export const Store = {
                 key,
                 count,
                 height: count > 0 ? Math.max(14, Math.round((count / max) * 100)) : 4,
-                label: ['nd', 'pn', 'wt', 'śr', 'cz', 'pt', 'sb'][date.getDay()],
+                label: [t("nd", "Sun"), t("pn", "Mon"), t("wt", "Tue"), t("śr", "Wed"), t("cz", "Thu"), t("pt", "Fri"), t("sb", "Sat")][date.getDay()],
                 isToday: i === 0,
             });
         }
@@ -351,20 +353,20 @@ export const Store = {
         const clean = Object.values(this.state.lessons).filter((entry) => entry?.completed && !entry.solutionUsed).length;
 
         return [
-            { id: 'pierwszy-krok', title: 'Pierwszy krok', desc: 'Ukończ swoją pierwszą lekcję.', icon: 'flag', target: 1, value: completed },
-            { id: 'rozped', title: 'Rozpęd', desc: 'Ukończ 5 lekcji.', icon: 'rocket', target: 5, value: completed },
-            { id: 'cwierc', title: 'Ćwierć drogi', desc: 'Ukończ 10 lekcji.', icon: 'target', target: 10, value: completed },
-            { id: 'polmetek', title: 'Półmetek', desc: 'Ukończ 25 lekcji.', icon: 'award', target: 25, value: completed },
-            { id: 'komplet', title: 'Komplet', desc: 'Ukończ wszystkie 50 lekcji.', icon: 'crown', target: 50, value: completed },
-            { id: 'zamkniety-rozdzial', title: 'Zamknięty rozdział', desc: 'Ukończ cały jeden moduł.', icon: 'layers', target: 1, value: modules },
-            { id: 'architekt-wiedzy', title: 'Architekt wiedzy', desc: 'Ukończ wszystkie moduły ścieżki.', icon: 'compass', target: 10, value: modules },
-            { id: 'xp-500', title: '500 XP', desc: 'Zbierz 500 punktów doświadczenia.', icon: 'bolt', target: 500, value: xp },
-            { id: 'xp-1500', title: '1500 XP', desc: 'Zbierz 1500 punktów doświadczenia.', icon: 'sparkles', target: 1500, value: xp },
-            { id: 'seria-3', title: 'Rozgrzewka', desc: 'Ucz się 3 dni z rzędu.', icon: 'flame', target: 3, value: streak },
-            { id: 'seria-7', title: 'Tydzień mocy', desc: 'Ucz się 7 dni z rzędu.', icon: 'flame', target: 7, value: streak },
-            { id: 'nocny-marek', title: 'Nocny marek', desc: 'Ukończ lekcję po 22:00 lub przed 5:00.', icon: 'moon', target: 1, value: night },
-            { id: 'czysty-kod', title: 'Czysty kod', desc: 'Ukończ 5 lekcji bez podglądania rozwiązania.', icon: 'shield', target: 5, value: clean },
-            { id: 'piaskownica', title: 'Piaskownica', desc: 'Uruchom 10 programów w playgroundzie.', icon: 'terminal', target: 10, value: playground },
+            { id: 'pierwszy-krok', title: t("Pierwszy krok", "The first step"), desc: t("Ukończ swoją pierwszą lekcję.", "Complete your first lesson."), icon: 'flag', target: 1, value: completed },
+            { id: 'rozped', title: t("Rozpęd", "Momentum"), desc: t("Ukończ 5 lekcji.", "Complete 5 lessons."), icon: 'rocket', target: 5, value: completed },
+            { id: 'cwierc', title: t("Ćwierć drogi", "Quarter of the way"), desc: t("Ukończ 10 lekcji.", "Complete 10 lessons."), icon: 'target', target: 10, value: completed },
+            { id: 'polmetek', title: t("Półmetek", "Halfway there"), desc: t("Ukończ 25 lekcji.", "Complete 25 lessons."), icon: 'award', target: 25, value: completed },
+            { id: 'komplet', title: t("Komplet", "Completionist"), desc: t("Ukończ wszystkie 50 lekcji.", "Complete all 50 lessons."), icon: 'crown', target: 50, value: completed },
+            { id: 'zamkniety-rozdzial', title: t("Zamknięty rozdział", "Closed chapter"), desc: t("Ukończ cały jeden moduł.", "Complete one entire module."), icon: 'layers', target: 1, value: modules },
+            { id: 'architekt-wiedzy', title: t("Architekt wiedzy", "Knowledge architect"), desc: t("Ukończ wszystkie moduły ścieżki.", "Complete all modules on the path."), icon: 'compass', target: 10, value: modules },
+            { id: 'xp-500', title: '500 XP', desc: t("Zbierz 500 punktów doświadczenia.", "Earn 500 experience points."), icon: 'bolt', target: 500, value: xp },
+            { id: 'xp-1500', title: '1500 XP', desc: t("Zbierz 1500 punktów doświadczenia.", "Earn 1500 experience points."), icon: 'sparkles', target: 1500, value: xp },
+            { id: 'seria-3', title: t("Rozgrzewka", "Warm-up"), desc: t("Ucz się 3 dni z rzędu.", "Study 3 days in a row."), icon: 'flame', target: 3, value: streak },
+            { id: 'seria-7', title: t("Tydzień mocy", "Power Week"), desc: t("Ucz się 7 dni z rzędu.", "Study 7 days in a row."), icon: 'flame', target: 7, value: streak },
+            { id: 'nocny-marek', title: t("Nocny marek", "Night owl"), desc: t("Ukończ lekcję po 22:00 lub przed 5:00.", "Complete a lesson after 10:00 PM or before 5:00 AM."), icon: 'moon', target: 1, value: night },
+            { id: 'czysty-kod', title: t("Czysty kod", "Clean code"), desc: t("Ukończ 5 lekcji bez podglądania rozwiązania.", "Complete 5 lessons without viewing the solution."), icon: 'shield', target: 5, value: clean },
+            { id: 'piaskownica', title: t("Piaskownica", "Sandbox"), desc: t("Uruchom 10 programów w playgroundzie.", "Run 10 programs in the playground."), icon: 'terminal', target: 10, value: playground },
         ].map((achievement) => {
             const earnedAt = this.state.achievements[achievement.id] || null;
             return {
@@ -427,7 +429,7 @@ export const Store = {
     importData(raw) {
         const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
         if (!parsed || typeof parsed !== 'object' || !parsed.profile || !parsed.lessons) {
-            throw new Error('To nie wygląda na plik postępu PHPQuest.');
+            throw new Error(t("To nie wygląda na plik postępu PHPQuest.", "This does not look like a PHPQuest progress file."));
         }
         this.state = merge(defaults(), parsed);
         this.pruneStreak(false);

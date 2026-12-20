@@ -1,5 +1,7 @@
 /* PHPQuest — ustawienia i dane */
 
+import { t } from '../i18n.js';
+
 import { Data } from '../data.js';
 import { Store } from '../store.js';
 import { icon } from '../icons.js';
@@ -13,9 +15,9 @@ import {
 } from '../util.js';
 
 const THEMES = [
-    { id: 'dark', label: 'Ciemny', icon: 'moon' },
-    { id: 'light', label: 'Jasny', icon: 'sun' },
-    { id: 'system', label: 'Systemowy', icon: 'monitor' },
+    { id: 'dark', label: t("Ciemny", "Dark"), icon: 'moon' },
+    { id: 'light', label: t("Jasny", "Light"), icon: 'sun' },
+    { id: 'system', label: t("Systemowy", "System"), icon: 'monitor' },
 ];
 
 function switchRow(id, title, desc, checked) {
@@ -40,97 +42,97 @@ export function settingsView() {
         <div class="page">
             <div class="playground-hero">
                 <div>
-                    <span class="eyebrow">${icon('settings')} Personalizacja</span>
-                    <h1>Ustawienia</h1>
-                    <p>Dostosuj wygląd, edytor i zachowanie platformy. Wszystkie dane — postęp, kod i ustawienia — trzymamy wyłącznie w <code>localStorage</code> tej przeglądarki.</p>
+                    <span class="eyebrow">${icon('settings')} ${t("Personalizacja", "Customization")}</span>
+                    <h1>${t("Ustawienia", "Settings")}</h1>
+                    <p>${t("Dostosuj wygląd, edytor i zachowanie platformy. Wszystkie dane — postęp, kod i ustawienia — trzymamy wyłącznie w", "Customize the appearance, editor and behavior of the platform. We keep all data — progress, code and settings — exclusively in")} <code>localStorage</code> ${t("tej przeglądarki.", "of this browser.")}</p>
                 </div>
             </div>
 
             <div class="settings-grid">
                 <div>
                     <section class="setting-card">
-                        <h2>${icon('user')} Profil</h2>
-                        <p>Imię pojawia się na pulpicie i w powitaniach.</p>
+                        <h2>${icon('user')} ${t("Profil", "Profile")}</h2>
+                        <p>${t("Imię pojawia się na pulpicie i w powitaniach.", "Name appears on desktop and in greetings.")}</p>
                         <div class="profile-summary">
                             <span class="avatar" data-avatar>${escapeHtml(initials(profile.name))}</span>
                             <div class="profile-summary-info">
                                 <strong data-profile-name>${escapeHtml(profile.name)}</strong>
-                                <span data-profile-meta>Poziom ${Store.levelInfo().level} · ${formatNumber(xp)} XP · ${done} ukończonych lekcji</span>
+                                <span data-profile-meta>${t("Poziom", "Level")} ${Store.levelInfo().level} · ${formatNumber(xp)} XP · ${done} ${t("ukończonych lekcji", "completed lessons")}</span>
                             </div>
                         </div>
                         <div class="field">
-                            <label for="profile-name">Nazwa wyświetlana</label>
+                            <label for="profile-name">${t("Nazwa wyświetlana", "Display name")}</label>
                             <input class="input" id="profile-name" type="text" maxlength="40" value="${escapeHtml(profile.name)}" autocomplete="nickname" data-name-input>
-                            <span class="hint">Zmień i kliknij poza polem — zapisujemy automatycznie.</span>
+                            <span class="hint">${t("Zmień i kliknij poza polem — zapisujemy automatycznie.", "Change and click outside the field — we save automatically.")}</span>
                         </div>
                     </section>
 
                     <section class="setting-card">
-                        <h2>${icon('sun')} Wygląd</h2>
-                        <p>Motyw zapisuje się natychmiast i obowiązuje przy następnym otwarciu.</p>
-                        <div class="segmented" style="margin-top:15px" role="group" aria-label="Motyw">
+                        <h2>${icon('sun')} ${t("Wygląd", "Appearance")}</h2>
+                        <p>${t("Motyw zapisuje się natychmiast i obowiązuje przy następnym otwarciu.", "The theme is saved immediately and applies the next time you open the app.")}</p>
+                        <div class="segmented" style="margin-top:15px" role="group" aria-label="${t("Motyw", "Theme")}">
                             ${THEMES.map((theme) => `<button type="button" class="${profile.theme === theme.id ? 'is-active' : ''}" data-theme-choice="${theme.id}">${icon(theme.icon)} ${theme.label}</button>`).join('')}
                         </div>
-                        ${switchRow('confetti', 'Konfetti', 'Świętuj ukończone lekcje animacją.', settings.confetti)}
-                        ${switchRow('reduceMotion', 'Ogranicz animacje', 'Wyłącza animacje interfejsu poza niezbędnymi.', settings.reduceMotion)}
+                        ${switchRow('confetti', t("Konfetti", "Confetti"), t("Świętuj ukończone lekcje animacją.", "Celebrate completed lessons with an animation."), settings.confetti)}
+                        ${switchRow('reduceMotion', t("Ogranicz animacje", "Reduce animation"), t("Wyłącza animacje interfejsu poza niezbędnymi.", "Turns off non-essential interface animations."), settings.reduceMotion)}
                     </section>
 
                     <section class="setting-card">
-                        <h2>${icon('code')} Edytor kodu</h2>
-                        <p>Ustawienia dotyczą nowo otwieranych edytorów.</p>
+                        <h2>${icon('code')} ${t("Edytor kodu", "Code editor")}</h2>
+                        <p>${t("Ustawienia dotyczą nowo otwieranych edytorów.", "The settings apply to newly opened editors.")}</p>
                         <div class="field">
-                            <label for="font-size">Rozmiar czcionki</label>
+                            <label for="font-size">${t("Rozmiar czcionki", "Font size")}</label>
                             <select class="select" id="font-size" data-font-size>
                                 ${[12, 13, 14, 15, 16, 17, 18].map((size) => `<option value="${size}" ${profile.editorFontSize === size ? 'selected' : ''}>${size} px</option>`).join('')}
                             </select>
                         </div>
                         <div class="field">
-                            <label for="tab-size">Szerokość wcięcia</label>
+                            <label for="tab-size">${t("Szerokość wcięcia", "Indentation width")}</label>
                             <select class="select" id="tab-size" data-tab-size>
-                                ${[2, 4, 8].map((size) => `<option value="${size}" ${profile.tabSize === size ? 'selected' : ''}>${size} spacje</option>`).join('')}
+                                ${[2, 4, 8].map((size) => `<option value="${size}" ${profile.tabSize === size ? 'selected' : ''}>${size} ${t("spacje", "spaces")}</option>`).join('')}
                             </select>
                         </div>
-                        ${switchRow('wordWrap', 'Zawijanie linii', 'Długie linie będą łamane w edytorze.', profile.wordWrap)}
-                        ${switchRow('lineNumbers', 'Numery linii', 'Pokaż numerację po lewej stronie edytora.', settings.lineNumbers)}
-                        ${switchRow('autosave', 'Autozapis kodu', 'Zapisuj kod zadań w tej przeglądarce.', settings.autosave)}
+                        ${switchRow('wordWrap', t("Zawijanie linii", "Line wrapping"), t("Długie linie będą łamane w edytorze.", "Long lines will be broken in the editor."), profile.wordWrap)}
+                        ${switchRow('lineNumbers', t("Numery linii", "Line numbers"), t("Pokaż numerację po lewej stronie edytora.", "Show numbering on the left side of the editor."), settings.lineNumbers)}
+                        ${switchRow('autosave', t("Autozapis kodu", "Code autosave"), t("Zapisuj kod zadań w tej przeglądarce.", "Save task code in this browser."), settings.autosave)}
                     </section>
                 </div>
 
                 <div>
                     <section class="setting-card">
-                        <h2>${icon('save')} Twoje dane</h2>
-                        <p>Zrób kopię postępów albo przenieś je na inną przeglądarkę.</p>
+                        <h2>${icon('save')} ${t("Twoje dane", "Your details")}</h2>
+                        <p>${t("Zrób kopię postępów albo przenieś je na inną przeglądarkę.", "Make a copy of your progress or transfer it to another browser.")}</p>
                         <div class="data-actions">
-                            <button class="btn btn-soft" type="button" data-export>${icon('download')} Eksportuj JSON</button>
-                            <button class="btn btn-soft" type="button" data-import>${icon('upload')} Importuj</button>
+                            <button class="btn btn-soft" type="button" data-export>${icon('download')} ${t("Eksportuj JSON", "Export JSON")}</button>
+                            <button class="btn btn-soft" type="button" data-import>${icon('upload')} ${t("Importuj", "Import")}</button>
                             <input type="file" accept="application/json,.json" hidden data-import-file>
                         </div>
                         <div class="about-list">
-                            <div class="about-row"><span>Ukończone lekcje</span><strong>${done} / ${Data.totals.lessons}</strong></div>
-                            <div class="about-row"><span>Punkty XP</span><strong>${formatNumber(xp)}</strong></div>
-                            <div class="about-row"><span>Rozwiązania zadań</span><strong>${formatNumber(stats.runs || 0)}</strong></div>
-                            <div class="about-row"><span>Uruchomienia playgrounda</span><strong>${formatNumber(stats.playgroundRuns || 0)}</strong></div>
+                            <div class="about-row"><span>${t("Ukończone lekcje", "Completed lessons")}</span><strong>${done} / ${Data.totals.lessons}</strong></div>
+                            <div class="about-row"><span>${t("Punkty XP", "XP points")}</span><strong>${formatNumber(xp)}</strong></div>
+                            <div class="about-row"><span>${t("Rozwiązania zadań", "Task solutions")}</span><strong>${formatNumber(stats.runs || 0)}</strong></div>
+                            <div class="about-row"><span>${t("Uruchomienia playgrounda", "Playground runs")}</span><strong>${formatNumber(stats.playgroundRuns || 0)}</strong></div>
                         </div>
                     </section>
 
                     <section class="setting-card danger-zone">
-                        <h2>${icon('alert')} Strefa ryzyka</h2>
-                        <p>Operacje nieodwracalne — najpierw zrób eksport, jeśli chcesz zachować postęp.</p>
+                        <h2>${icon('alert')} ${t("Strefa ryzyka", "Danger zone")}</h2>
+                        <p>${t("Operacje nieodwracalne — najpierw zrób eksport, jeśli chcesz zachować postęp.", "Irreversible operations — export first if you want to keep your progress.")}</p>
                         <div class="data-actions">
-                            <button class="btn btn-soft" type="button" data-reset-progress>${icon('rotate')} Wyczyść postęp</button>
-                            <button class="btn btn-danger" type="button" data-reset-all>${icon('trash')} Usuń wszystko</button>
+                            <button class="btn btn-soft" type="button" data-reset-progress>${icon('rotate')} ${t("Wyczyść postęp", "Clear progress")}</button>
+                            <button class="btn btn-danger" type="button" data-reset-all>${icon('trash')} ${t("Usuń wszystko", "Delete everything")}</button>
                         </div>
                     </section>
 
                     <section class="setting-card">
-                        <h2>${icon('info')} O platformie</h2>
-                        <p>PHPQuest 1.0 — dependency-free aplikacja PHP z edytorem CodeMirror i sandboxem po stronie serwera.</p>
+                        <h2>${icon('info')} ${t("O platformie", "About")}</h2>
+                        <p>${t("PHPQuest 1.0 — dependency-free aplikacja PHP z edytorem CodeMirror i sandboxem po stronie serwera.", "PHPQuest 1.0 — dependency-free PHP application with CodeMirror editor and server-side sandbox.")}</p>
                         <div class="about-list">
-                            <div class="about-row"><span>PHP na serwerze</span><strong>${escapeHtml(meta.php || '8.4')}</strong></div>
-                            <div class="about-row"><span>Zawartość</span><strong>${totals.modules} modułów · ${totals.lessons} lekcji</strong></div>
-                            <div class="about-row"><span>Zadania</span><strong>${Data.lessons.filter((lesson) => lesson.exercise).length} z testami</strong></div>
-                            <div class="about-row"><span>Zapis postępu</span><strong>localStorage</strong></div>
-                            <div class="about-row"><span>Wersja</span><strong>1.0.0</strong></div>
+                            <div class="about-row"><span>${t("PHP na serwerze", "PHP on the server")}</span><strong>${escapeHtml(meta.php || '8.4')}</strong></div>
+                            <div class="about-row"><span>${t("Zawartość", "Contents")}</span><strong>${totals.modules} ${t("modułów ·", "modules ·")} ${totals.lessons} ${t("lekcji", "lessons")}</strong></div>
+                            <div class="about-row"><span>${t("Zadania", "Tasks")}</span><strong>${Data.lessons.filter((lesson) => lesson.exercise).length} ${t("z testami", "with tests")}</strong></div>
+                            <div class="about-row"><span>${t("Zapis postępu", "Progress export")}</span><strong>localStorage</strong></div>
+                            <div class="about-row"><span>${t("Wersja", "Version")}</span><strong>1.0.0</strong></div>
                         </div>
                     </section>
                 </div>
@@ -149,7 +151,7 @@ export function mountSettings(root) {
         if (name) name.textContent = value;
         if (avatar) avatar.textContent = initials(value);
         document.dispatchEvent(new CustomEvent('pq:progress'));
-        toast('Profil zapisany', '', 'success', 1800);
+        toast(t("Profil zapisany", "Profile saved"), '', 'success', 1800);
     };
     nameInput?.addEventListener('blur', saveName);
     nameInput?.addEventListener('keydown', (event) => {
@@ -170,20 +172,20 @@ export function mountSettings(root) {
 
     root.querySelector('[data-font-size]')?.addEventListener('change', (event) => {
         Store.setProfile({ editorFontSize: Number(event.target.value) || 13 });
-        toast('Rozmiar czcionki zapisany', 'Zadziała przy następnym otwarciu edytora.', 'info', 2400);
+        toast(t("Rozmiar czcionki zapisany", "Font size saved"), t("Zadziała przy następnym otwarciu edytora.", "Will take effect the next time the editor is opened."), 'info', 2400);
     });
 
     root.querySelector('[data-tab-size]')?.addEventListener('change', (event) => {
         Store.setProfile({ tabSize: Number(event.target.value) || 4 });
-        toast('Wcięcie zapisane', '', 'success', 1800);
+        toast(t("Wcięcie zapisane", "Indentation saved"), '', 'success', 1800);
     });
 
     const switchMap = {
-        confetti: { group: 'settings', key: 'confetti', label: 'Konfetti' },
-        reduceMotion: { group: 'settings', key: 'reduceMotion', label: 'Ograniczenie animacji' },
-        wordWrap: { group: 'profile', key: 'wordWrap', label: 'Zawijanie linii' },
-        lineNumbers: { group: 'settings', key: 'lineNumbers', label: 'Numery linii' },
-        autosave: { group: 'settings', key: 'autosave', label: 'Autozapis' },
+        confetti: { group: 'settings', key: 'confetti', label: t("Konfetti", "Confetti") },
+        reduceMotion: { group: 'settings', key: 'reduceMotion', label: t("Ograniczenie animacji", "Reduce animation") },
+        wordWrap: { group: 'profile', key: 'wordWrap', label: t("Zawijanie linii", "Line wrapping") },
+        lineNumbers: { group: 'settings', key: 'lineNumbers', label: t("Numery linii", "Line numbers") },
+        autosave: { group: 'settings', key: 'autosave', label: t("Autozapis", "Autosave") },
     };
 
     root.querySelectorAll('[data-switch]').forEach((button) => {
@@ -200,14 +202,14 @@ export function mountSettings(root) {
                 Store.setProfile({ [config.key]: next });
             }
             document.dispatchEvent(new CustomEvent('pq:progress'));
-            toast(`${config.label}: ${next ? 'włączone' : 'wyłączone'}`, '', 'info', 1700);
+            toast(`${config.label}: ${next ? t("włączone", "enabled") : t("wyłączone", "disabled")}`, '', 'info', 1700);
         });
     });
 
     root.querySelector('[data-export]')?.addEventListener('click', () => {
         const stamp = new Date().toISOString().slice(0, 10);
         downloadFile(`phpquest-postep-${stamp}.json`, Store.exportData());
-        toast('Eksport gotowy', 'Plik JSON został pobrany.', 'success');
+        toast(t("Eksport gotowy", "Export ready"), t("Plik JSON został pobrany.", "The JSON file has been downloaded."), 'success');
     });
 
     const fileInput = root.querySelector('[data-import-file]');
@@ -218,17 +220,17 @@ export function mountSettings(root) {
         try {
             const text = await file.text();
             const ok = await confirmDialog({
-                title: 'Importować postęp?',
-                message: 'Obecne postępy w tej przeglądarce zostaną zastąpione danymi z pliku. Zrób eksport, jeśli chcesz je zachować.',
-                confirmLabel: 'Importuj',
+                title: t("Importować postęp?", "Import progress?"),
+                message: t("Obecne postępy w tej przeglądarce zostaną zastąpione danymi z pliku. Zrób eksport, jeśli chcesz je zachować.", "The current progress in this browser will be replaced with the data from the file. Do an export if you want to keep them."),
+                confirmLabel: t("Importuj", "Import"),
                 iconName: 'upload',
             });
             if (!ok) return;
             Store.importData(text);
-            toast('Import zakończony', 'Odświeżamy aplikację…', 'success');
+            toast(t("Import zakończony", "Import complete"), t("Odświeżamy aplikację…", "Refreshing the application…"), 'success');
             setTimeout(() => location.reload(), 700);
         } catch (error) {
-            toast('Nie udało się zaimportować', error.message, 'error');
+            toast(t("Nie udało się zaimportować", "Failed to import"), error.message, 'error');
         } finally {
             fileInput.value = '';
         }
@@ -236,29 +238,29 @@ export function mountSettings(root) {
 
     root.querySelector('[data-reset-progress]')?.addEventListener('click', async () => {
         const ok = await confirmDialog({
-            title: 'Wyczyścić postęp?',
-            message: 'Usuniemy ukończone lekcje, XP, serię dni, osiągnięcia i zapisany kod. Profil i ustawienia zostaną zachowane.',
-            confirmLabel: 'Wyczyść postęp',
+            title: t("Wyczyścić postęp?", "Clear progress?"),
+            message: t("Usuniemy ukończone lekcje, XP, serię dni, osiągnięcia i zapisany kod. Profil i ustawienia zostaną zachowane.", "We will remove completed lessons, XP, day streaks, achievements and saved code. The profile and settings will be saved."),
+            confirmLabel: t("Wyczyść postęp", "Clear progress"),
             danger: true,
             iconName: 'rotate',
         });
         if (!ok) return;
         Store.resetProgress();
-        toast('Postęp wyczyszczony', 'Zaczynasz od nowa.', 'success');
+        toast(t("Postęp wyczyszczony", "Progress cleared"), t("Zaczynasz od nowa.", "Starting over."), 'success');
         setTimeout(() => location.reload(), 600);
     });
 
     root.querySelector('[data-reset-all]')?.addEventListener('click', async () => {
         const ok = await confirmDialog({
-            title: 'Usunąć wszystkie dane?',
-            message: 'To usunie postęp, kod, profil i ustawienia z tej przeglądarki. Operacja jest nieodwracalna.',
-            confirmLabel: 'Usuń wszystko',
+            title: t("Usunąć wszystkie dane?", "Delete all data?"),
+            message: t("To usunie postęp, kod, profil i ustawienia z tej przeglądarki. Operacja jest nieodwracalna.", "This will remove progress, code, profile and settings from this browser. The operation is irreversible."),
+            confirmLabel: t("Usuń wszystko", "Delete everything"),
             danger: true,
             iconName: 'trash',
         });
         if (!ok) return;
         Store.resetAll();
-        toast('Dane usunięte', 'Przywracamy ustawienia domyślne.', 'success');
+        toast(t("Dane usunięte", "Data deleted"), t("Przywracamy ustawienia domyślne.", "Restoring default settings."), 'success');
         setTimeout(() => location.reload(), 600);
     });
 }
