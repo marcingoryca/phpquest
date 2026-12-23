@@ -7,6 +7,12 @@ $jsVersion = (string) @filemtime(__DIR__ . '/assets/js/app.js');
 ?><!doctype html>
 <html lang="pl" data-theme="dark">
 <head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NT3SW5TZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0a0d14">
